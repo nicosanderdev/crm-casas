@@ -11,7 +11,6 @@ import type {
   TipoPropiedad,
   TipoVia,
   Valor,
-  Via,
   VinculoPersona,
   VinculoPropiedad,
 } from './tipos'
@@ -275,21 +274,11 @@ export async function vinculosDePersona(personaId: string): Promise<VinculoPropi
     const propiedad = Array.isArray(fila.propiedades) ? fila.propiedades[0] : fila.propiedades
     const resumen = propiedad
       ? resumenDireccion({
-          id: '',
-          tipo: propiedad.tipo,
           calleNumero: propiedad.calle_numero,
           localidad: propiedad.localidad,
           region: propiedad.region,
           pais: propiedad.pais,
           referencia: propiedad.referencia,
-          dormitorios: 0,
-          banos: 0,
-          garage: false,
-          piscina: false,
-          barbacoa: false,
-          alquiler: null,
-          venta: null,
-          punto: null,
         })
       : 'Sin dirección'
     return {
@@ -314,5 +303,3 @@ export async function corregirRol(vinculoId: string, rol: Rol): Promise<void> {
   const { error } = await supabase.from('vinculos').update({ rol }).eq('id', vinculoId)
   if (error) throw error
 }
-
-export type { Via }

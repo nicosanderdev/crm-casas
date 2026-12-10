@@ -17,22 +17,22 @@ type Pantalla =
 
 export function App() {
   const [sesion, setSesion] = useState<Session | null>(null)
-  const [lista, setLista] = useState(false)
+  const [sesionConsultada, setSesionConsultada] = useState(false)
   const [pantalla, setPantalla] = useState<Pantalla>({ nombre: 'propiedades' })
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       setSesion(data.session)
-      setLista(true)
+      setSesionConsultada(true)
     })
     const { data } = supabase.auth.onAuthStateChange((_evento, siguiente) => {
       setSesion(siguiente)
-      setLista(true)
+      setSesionConsultada(true)
     })
     return () => data.subscription.unsubscribe()
   }, [])
 
-  if (!lista) return <p>Cargando…</p>
+  if (!sesionConsultada) return <p>Cargando…</p>
   if (!sesion) return <Ingreso />
 
   return (

@@ -3,6 +3,7 @@ import { crearVinculo, corregirRol, guardarPropiedad, listarPersonas, listarProp
 import { textoPunto } from '../formato'
 import { MapaParaMarcar } from '../mapa'
 import type { Persona, Propiedad, Punto, Rol, TipoPropiedad, VinculoPersona } from '../tipos'
+import { esRol } from '../tipos'
 
 const vacia: Omit<Propiedad, 'id'> = {
   tipo: 'casa',
@@ -143,7 +144,7 @@ export function FormaPropiedad({ id, onVolver }: { id: string | null; onVolver: 
   }
 
   async function vincular() {
-    if (!id || !personaId || (rol !== 'dueno' && rol !== 'ocupante' && rol !== 'proveedor')) {
+    if (!id || !personaId || !esRol(rol)) {
       setError('Elegí la persona y el rol.')
       return
     }

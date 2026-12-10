@@ -5,10 +5,6 @@ import { resumenDireccion } from './formato'
 
 export const CENTRO: [number, number] = [-34.9011, -56.1645]
 
-export function fijarCoordenada(valor: number): number {
-  return Number(valor.toFixed(5))
-}
-
 export function MapaParaMarcar({
   punto,
   onChange,
@@ -30,7 +26,7 @@ export function MapaParaMarcar({
             ignoraClick.current = false
             return
           }
-          onChange({ latitud: fijarCoordenada(latLng[0]), longitud: fijarCoordenada(latLng[1]) })
+          onChange({ latitud: latLng[0], longitud: latLng[1] })
         }}
       >
         {punto ? (
@@ -38,7 +34,7 @@ export function MapaParaMarcar({
             anchor={[punto.latitud, punto.longitud]}
             onDragEnd={(latLng) => {
               ignoraClick.current = true
-              onChange({ latitud: fijarCoordenada(latLng[0]), longitud: fijarCoordenada(latLng[1]) })
+              onChange({ latitud: latLng[0], longitud: latLng[1] })
             }}
           >
             <div className="pin" aria-label="Punto marcado" />

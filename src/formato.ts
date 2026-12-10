@@ -1,4 +1,4 @@
-import type { Persona, Propiedad, Punto, Rol, TipoPropiedad, TipoVia } from './tipos'
+import type { Direccion, Persona, Propiedad, Punto, Rol, TipoPropiedad, TipoVia } from './tipos'
 import { ultimoContacto } from './tipos'
 
 export function etiquetaTipo(tipo: TipoPropiedad): string {
@@ -20,13 +20,13 @@ export function etiquetaRol(rol: Rol): string {
   return 'Proveedor'
 }
 
-export function resumenDireccion(propiedad: Propiedad): string {
+export function resumenDireccion(direccion: Direccion): string {
   const partes = [
-    propiedad.calleNumero,
-    propiedad.localidad,
-    propiedad.region,
-    propiedad.pais,
-    propiedad.referencia,
+    direccion.calleNumero,
+    direccion.localidad,
+    direccion.region,
+    direccion.pais,
+    direccion.referencia,
   ].filter((parte) => parte.trim() !== '')
   return partes.join(', ') || 'Sin dirección'
 }
@@ -69,7 +69,7 @@ export function textoPersona(persona: Persona): string {
     persona.vias.map((via) => `${etiquetaVia(via.tipo)} ${via.valor}${via.principal ? ' principal' : ''}`).join(', ') ||
     'ninguna'
   const etiquetas = persona.etiquetas.map((etiqueta) => etiqueta.texto).join(', ') || 'ninguna'
-  const ultimo = ultimoContacto(persona)
+  const ultimo = ultimoContacto(persona.interacciones)
   return [
     persona.nombre,
     `notas ${persona.notas.trim() ? persona.notas : 'vacías'}`,

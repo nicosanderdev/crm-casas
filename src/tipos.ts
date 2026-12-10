@@ -3,6 +3,14 @@ export type Moneda = 'USD' | 'UYU'
 export type TipoVia = 'telefono' | 'email' | 'otro'
 export type Rol = 'dueno' | 'ocupante' | 'proveedor'
 
+export type Direccion = {
+  calleNumero: string
+  localidad: string
+  region: string
+  pais: string
+  referencia: string
+}
+
 export type Valor = { monto: string; moneda: Moneda } | null
 export type Punto = { latitud: number; longitud: number }
 
@@ -86,7 +94,11 @@ export const filtrosVacios: FiltrosPropiedad = {
   topeVenta: null,
 }
 
-export function ultimoContacto(persona: Persona): string | null {
-  if (persona.interacciones.length === 0) return null
-  return persona.interacciones.map((interaccion) => interaccion.fecha).sort().at(-1) ?? null
+export function esRol(valor: string): valor is Rol {
+  return valor === 'dueno' || valor === 'ocupante' || valor === 'proveedor'
+}
+
+export function ultimoContacto(interacciones: { fecha: string }[]): string | null {
+  if (interacciones.length === 0) return null
+  return interacciones.map((interaccion) => interaccion.fecha).sort().at(-1) ?? null
 }

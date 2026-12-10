@@ -10,7 +10,7 @@ import {
 import { etiquetaRol, formatoFecha, resumenDireccion } from '../formato'
 import { RolSelect } from './FormaPropiedad'
 import type { Etiqueta, Interaccion, Persona, Propiedad, Rol, TipoVia, Via, VinculoPropiedad } from '../tipos'
-import { ultimoContacto } from '../tipos'
+import { esRol, ultimoContacto } from '../tipos'
 
 function nuevaId(): string {
   return `nueva-${crypto.randomUUID()}`
@@ -127,7 +127,7 @@ export function FormaPersona({ id, onVolver }: { id: string | null; onVolver: ()
   }
 
   async function vincular() {
-    if (!id || !propiedadId || (rol !== 'dueno' && rol !== 'ocupante' && rol !== 'proveedor')) {
+    if (!id || !propiedadId || !esRol(rol)) {
       setError('Elegí la propiedad y el rol.')
       return
     }
@@ -146,15 +146,7 @@ export function FormaPersona({ id, onVolver }: { id: string | null; onVolver: ()
     if (id) setVinculos(await vinculosDePersona(id))
   }
 
-  const ultimo = ultimoContacto({
-    id: id ?? '',
-    nombre,
-    notas,
-    cadencia: cadencia.trim() ? cadencia : null,
-    vias,
-    etiquetas,
-    interacciones,
-  })
+  const ultimo = ultimoContacto(interacciones)
 
   return (
     <main>

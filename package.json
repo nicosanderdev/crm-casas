@@ -7,7 +7,8 @@
     "dev:uso": "vite --mode uso --host 127.0.0.1 --port 5174",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
-    "preparar": "node scripts/preparar.mjs"
+    "preparar": "node scripts/preparar.mjs",
+    "reset:prueba": "node scripts/preparar.mjs --reset-prueba"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

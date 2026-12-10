@@ -130,6 +130,25 @@ export async function propiedadesDe(nombre: 'uso' | 'prueba', token: string): Pr
   return `${respuesta.status} ${await respuesta.text()}`
 }
 
+export async function resetearPrueba(): Promise<void> {
+  const resultado = spawnSync('node', ['scripts/preparar.mjs', '--reset-prueba'], {
+    shell: true,
+    stdio: 'inherit',
+  })
+  if (resultado.status !== 0) throw new Error('No se pudo resetear el stack de prueba.')
+  const prueba = stack('prueba')
+  for (let intento = 0; intento < 30; intento += 1) {
+    try {
+      const respuesta = await fetch(`${prueba.url}/auth/v1/health`)
+      if (respuesta.ok) return
+    } catch {
+      // El API todavía está volviendo después del reset.
+    }
+    await new Promise((resolver) => setTimeout(resolver, 1000))
+  }
+  throw new Error('El stack de prueba no volvió después del reset.')
+}
+
 export function reiniciarPrueba(): void {
   const parar = spawnSync('npx', ['supabase', 'stop', '--workdir', 'prueba', '--yes'], {
     shell: true,

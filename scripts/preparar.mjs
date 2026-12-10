@@ -110,19 +110,54 @@ for (const stack of stacks) {
   )
 }
 
-for (const stack of stacks) {
-  if (await estaArriba(stack.url)) continue
-  comando(['supabase', 'start', '--workdir', stack.dir, '--yes'])
-}
-
-const operador = leerEnv(path.join(raiz, 'operador.env'))
-
-for (const stack of stacks) {
+async function crearOperador(stack) {
   const env = leerEnv(path.join(raiz, stack.dir, 'supabase', '.env'))
+  const operador = leerEnv(path.join(raiz, 'operador.env'))
   await asegurarOperador(
     stack.url,
     env[`${stack.nombre}_SECRET_KEY`],
     operador.OPERATOR_EMAIL,
     operador.OPERATOR_PASSWORD,
   )
+}
+
+async function esperarListo(url) {
+  let seguidos = 0
+  for (let intento = 0; intento < 40; intento += 1) {
+    if (await estaArriba(url)) {
+      seguidos += 1
+      if (seguidos >= 2) return
+    } else {
+      seguidos = 0
+    }
+    await new Promise((resolver) => setTimeout(resolver, 500))
+  }
+  throw new Error(`El stack no respondió en ${url}`)
+}
+
+if (process.argv.includes('--reset-prueba')) {
+  const prueba = stacks.find((stack) => stack.dir === 'prueba')
+  comando(['supabase', 'db', 'reset', '--workdir', 'prueba', '--yes'])
+  await esperarListo(prueba.url)
+  let ultimo = 'sin respuesta'
+  for (let intento = 0; intento < 10; intento += 1) {
+    try {
+      await crearOperador(prueba)
+      ultimo = ''
+      break
+    } catch (error) {
+      ultimo = error instanceof Error ? error.message : String(error)
+      await new Promise((resolver) => setTimeout(resolver, 1000))
+    }
+  }
+  if (ultimo) throw new Error(ultimo)
+  await esperarListo(prueba.url)
+} else {
+  for (const stack of stacks) {
+    if (await estaArriba(stack.url)) continue
+    comando(['supabase', 'start', '--workdir', stack.dir, '--yes'])
+  }
+  for (const stack of stacks) {
+    await crearOperador(stack)
+  }
 }

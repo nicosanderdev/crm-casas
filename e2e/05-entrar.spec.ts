@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
-import { comoOperador, entrar, listadoPropiedades, propiedadesDe, registrarPropiedad, tokenDe } from './crm'
+import {
+  comoOperador,
+  listadoPropiedades,
+  propiedadesDe,
+  registrarPropiedad,
+  resetearPrueba,
+  tokenDe,
+} from './crm'
 import { stack } from './entorno'
 
 test('el operador entra con el email y la contraseña del usuario de prueba', async ({ page }) => {
@@ -64,4 +71,15 @@ test('una prueba no toca las propiedades de uso', async ({ page }) => {
   const despues = await propiedadesDe('uso', tokenUso)
   expect(despues).toBe(antes)
   expect(despues).not.toContain('Calle Solo Prueba')
+})
+
+test('después de resetear prueba el usuario vuelve a existir solo ahí', async ({ page }) => {
+  test.setTimeout(180000)
+  const tokenUso = await tokenDe('uso')
+  const antes = await propiedadesDe('uso', tokenUso)
+  await resetearPrueba()
+  await comoOperador(page)
+  await expect(page.getByRole('button', { name: 'Registrar propiedad' })).toBeVisible()
+  const despues = await propiedadesDe('uso', await tokenDe('uso'))
+  expect(despues).toBe(antes)
 })
