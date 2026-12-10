@@ -1,0 +1,16 @@
+.agents/
+.tasks/
+.scratch/
+
+node_modules/
+dist/
+playwright-report/
+test-results/
+blob-report/
+
+.env
+.env.*
+operador.env
+**/signing_keys.json
+uso/supabase/.env
+prueba/supabase/.env

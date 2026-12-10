@@ -1,0 +1,2 @@
+-- El usuario local no se siembra aquí.
+-- Lo crea quien opera, una vez por stack, con la API admin de Auth.
